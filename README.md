@@ -4,10 +4,13 @@ A server-only [Paseo](https://paseo.sh) provider plugin that registers
 [Microsoft FreeHand](https://github.com/microsoft/FreeHand) as a coding agent. It uses Paseo's ACP shim
 (`runAcpProvider` from `@getpaseo/plugin/server/acp`) to run `freehand acp` (Agent Client Protocol v1 over stdio).
 
-> **Security: FreeHand is alpha and has no sandbox.** Commands the model runs execute with your user's
-> permissions on the daemon machine. Paseo's own permission/approval overlay applies on top, but for
-> untrusted code or repos, run the daemon/workspace inside a container or VM, as recommended in FreeHand's
-> `docs/security.md`. macOS and Linux only.
+> **Security: FreeHand is alpha and has no sandbox, and Paseo does not gate its commands.**
+> - FreeHand's bash commands execute directly with your user's permissions on the daemon machine.
+> - In this version (FreeHand 0.1.5 over ACP) FreeHand emits tool calls **without** ACP permission requests,
+>   so Paseo does **not** prompt for or approve them. Paseo's approval overlay gives no protection here:
+>   an agent on the `freehand` provider behaves like running `freehand` directly.
+> - For untrusted code or repos, run FreeHand (the daemon/workspace) inside a container or VM, as
+>   recommended in FreeHand's `docs/security.md`. macOS and Linux only.
 
 ## Install
 
@@ -73,5 +76,5 @@ scripts/            ACP smoke test (not part of the plugin bundle)
 ## Limits
 
 - No model/mode/thinking selectors (FreeHand ACP limitation).
-- Paseo's permission mapping depends on the permission requests FreeHand emits over ACP.
+- No Paseo approval prompts for FreeHand tool calls in this version (see the security note above).
 - Not published; no remote configured.

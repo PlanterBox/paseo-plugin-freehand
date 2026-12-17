@@ -14,4 +14,4 @@ FreeHand exposes no model or mode selectors over ACP, so Paseo shows none. The m
 
 ## Security
 
-FreeHand is alpha software with no sandbox. Model-issued commands run with your user's permissions on the daemon machine. Paseo's permission prompts apply on top, but for untrusted code run the daemon, or the workspace, in a container or VM (see FreeHand's docs/security.md).
+FreeHand is alpha software with no sandbox. Its bash commands run directly with your user's permissions on the daemon machine. In this version FreeHand sends tool calls without ACP permission requests, so Paseo does not prompt for or approve them: an agent using this provider behaves like running `freehand` directly. For untrusted code, run FreeHand in a container or VM (see FreeHand's docs/security.md).

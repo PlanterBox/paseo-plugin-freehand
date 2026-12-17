@@ -30,11 +30,15 @@ def send(method, params, wait=True, timeout=120):
             p.stdin.write(json.dumps({"jsonrpc": "2.0", "id": m["id"], "result": {"outcome": {"outcome": "cancelled"}}}) + "\n")
             p.stdin.flush()
             raise SystemExit(2)
+        if m.get("method") == "session/update" and m.get("params", {}).get("update", {}).get("sessionUpdate", "").startswith("tool_call"):
+            print("ABORT: tool activity during a no-op prompt:", json.dumps(m)[:300])
+            raise SystemExit(3)
         notes.append(m)
 
 try:
     r, _ = send("initialize", {"protocolVersion": 1, "clientCapabilities": {}})
     print("INITIALIZE:", json.dumps(r, indent=2))
+    assert r["result"]["protocolVersion"] == 1, "protocolVersion != 1"
     if do_prompt:
         r, _ = send("session/new", {"cwd": scratch, "mcpServers": []})
         print("SESSION/NEW:", json.dumps(r))
@@ -50,6 +54,10 @@ try:
         print("UPDATE KINDS:", kinds)
         print("ASSISTANT TEXT:", repr(text))
         print("PROMPT RESULT:", json.dumps(r))
+        assert not [k for k in kinds if k != "agent_message_chunk"], f"unexpected updates: {kinds}"
+        assert text == "READY", f"assistant text {text!r} != 'READY'"
+        assert r["result"]["stopReason"] == "end_turn", "stopReason != end_turn"
+        print("ASSERTIONS PASSED: protocolVersion==1, text==READY, stopReason==end_turn, no tool activity")
 finally:
     p.terminate()
     left = os.listdir(scratch)
