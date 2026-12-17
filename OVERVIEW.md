@@ -10,7 +10,7 @@ FreeHand is an agent harness with a short runtime description, one bash tool, an
 
 ## Choosing a model
 
-FreeHand exposes no model or mode selectors over ACP, so Paseo shows none. The model comes from `~/.freehand/config.json` (`"model": "gpt-6.3-astra"`). To pin a model for Paseo only, set `agents.providers.freehand.command` to `["freehand", "--model", "gpt-6.3-astra", "acp"]`. Overrides must come before `acp`. Do not put keys in arguments.
+FreeHand exposes no model or mode selectors over ACP. The Paseo picker shows one entry: the model configured in `~/.freehand/config.json` (for example `gpt-6.3-astra`), read when the catalog is discovered. Change it in that file; the picker refreshes with the catalog, or reload the plugin. FreeHand ignores Paseo's model selection and always uses its own config, so the entry only reflects it. If the file has no model, the picker stays empty. To pin a model for Paseo only, set `agents.providers.freehand.command` to `["freehand", "--model", "gpt-6.3-astra", "acp"]`, with flags before `acp` and no keys in arguments.
 
 ## Security
 

@@ -35,19 +35,26 @@ A server-only [Paseo](https://paseo.sh) provider plugin that registers
 
 ## Choosing a model
 
-FreeHand exposes **no model/mode selectors over ACP**, so Paseo's model picker is empty for this provider.
-The model is whatever FreeHand resolves itself:
+FreeHand exposes no model or mode selectors over ACP, so the plugin fills the gap for display:
 
-- **Global:** `~/.freehand/config.json`, e.g. `"model": "gpt-6.3-astra"`. Used by the terminal and by Paseo.
-- **Paseo only:** override the provider command in the daemon config (`~/.paseo/config.json`). Flags go
-  **before** `acp`:
+- **The picker shows FreeHand's configured model.** On catalog discovery the plugin reads the `model` field
+  of `~/.freehand/config.json` (e.g. `"model": "gpt-6.3-astra"`) and lists it as the single, default model.
+  Without it Paseo's picker would be empty and FreeHand could not be selected when creating a workspace.
+  If the file is missing or has no `model`, the catalog stays empty; run `freehand` once to create the config.
+  Set `FREEHAND_HOME` in the daemon environment if your config lives elsewhere.
+- **Changing it:** edit `model` in `~/.freehand/config.json`. The catalog cache key includes the configured
+  model, so the picker refreshes on the next catalog refresh; if it doesn't, run
+  `paseo plugin reload freehand`.
+- **The picker entry is a reflection, not a control.** FreeHand ignores Paseo's model selection over ACP and
+  always uses its own config. To pin a model for Paseo only, override the provider command in the daemon
+  config (`~/.paseo/config.json`); flags go **before** `acp`:
   ```json
   { "agents": { "providers": { "freehand": {
     "command": ["/Users/you/.local/bin/freehand", "--model", "gpt-6.3-astra", "acp"]
   } } } }
   ```
-  Then `paseo reload`. Use an absolute path if the daemon's PATH lacks `~/.local/bin`. Never put API keys in
-  arguments; export them in the daemon environment instead.
+  Then `paseo reload`. The picker still shows the model from `config.json`, so keep the two in sync. Use an
+  absolute path if the daemon's PATH lacks `~/.local/bin`. Never put API keys in arguments.
 
 Overrides affect new sessions only.
 
@@ -68,6 +75,7 @@ refuses any permission request, and deletes the dir. It needs a completed `freeh
 ```
 paseo-plugin.json   manifest (id: freehand, paseo >=0.21.6)
 index.server.ts     registers the provider via runAcpProvider
+server/models.ts    reads the model from ~/.freehand/config.json for the picker
 icon.svg            provider icon (must be a file; Lucide names are rejected)
 OVERVIEW.md         registry listing text
 scripts/            ACP smoke test (not part of the plugin bundle)
@@ -75,6 +83,6 @@ scripts/            ACP smoke test (not part of the plugin bundle)
 
 ## Limits
 
-- No model/mode/thinking selectors (FreeHand ACP limitation).
+- No model/mode/thinking selectors (FreeHand ACP limitation); the single model entry mirrors `config.json`.
 - No Paseo approval prompts for FreeHand tool calls in this version (see the security note above).
 - Not published; no remote configured.
