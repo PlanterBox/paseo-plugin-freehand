@@ -1,0 +1,9 @@
+{
+  "id": "freehand",
+  "name": "FreeHand",
+  "description": "Run Microsoft FreeHand as a Paseo coding agent through ACP",
+  "media": [],
+  "requirements": {
+    "paseo": ">=0.21.6"
+  }
+}
