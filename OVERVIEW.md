@@ -1,6 +1,6 @@
 Adds Microsoft FreeHand as a coding agent provider in Paseo.
 
-FreeHand is an agent harness with a short runtime description, one bash tool, and a model that manages its own context. This plugin launches `freehand acp` and lets Paseo's built-in ACP adapter handle sessions, prompts, permissions, and the timeline. The plugin contains no UI and no custom protocol code.
+FreeHand is an agent harness with a short runtime description, one bash tool, and a model that manages its own context. This plugin launches `freehand acp` and lets Paseo's built-in ACP adapter handle sessions, prompts, and the timeline. The plugin contains no UI and no custom protocol code.
 
 ## Setup
 
